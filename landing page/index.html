@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Champ Bedroom in 3D</title>
+<meta name="claude:search" content="An interior design landing page for a bedroom suite with an interactive 3D dollhouse model. Visitors rotate, zoom and step inside the room, watch one man go through a daily routine in it, switch to a top view, show wall dimensions, and page through six still images, each with its camera position on the room plan. Dark taupe page, oak herringbone and warm cove light. Also: 3D room viewer, isometric interior.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&family=Red+Hat+Display:wght@500;600&family=Red+Hat+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2b2724;--deep:#211e1b;--ink:#f3ede4;--soft:#c5bbae;--oak:#d3a878;--line:#4a443e;--pad:max(5vw,16px)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:500;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.2vw,52px)}h2{font-size:clamp(28px,3.4vw,42px)}h3{font-size:20px;line-height:1.25}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--oak);outline-offset:3px}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(var(--pad),env(safe-area-inset-left,0px));padding-right:max(var(--pad),env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin-inline:auto}
+
+#stage{position:relative;height:min(100svh,1100px);min-height:560px;background:radial-gradient(ellipse at 56% 52%,#6d6358 0%,#463f39 45%,#2b2724 82%);overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+#view:active{cursor:grabbing}
+.head{position:absolute;top:0;left:0;right:0;padding:26px var(--pad);display:flex;justify-content:space-between;gap:24px;pointer-events:none;transition:opacity .4s}
+.head p{color:#e2d9cd;margin-top:10px;max-width:34ch}
+/* studio logo: same size and place as in the still images section */
+.yms{position:absolute;right:clamp(16px,2.2vw,32px);top:clamp(16px,2.2vw,32px);width:74px;height:auto;filter:invert(1)}
+@media(max-width:860px){.yms{width:48px;top:14px}.head>div{padding-right:56px}}
+.dock{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px;padding-inline:16px;pointer-events:none}
+.bar{display:flex;gap:2px;background:rgba(33,30,27,.86);border:1px solid var(--line);border-radius:12px;padding:4px;pointer-events:auto;overflow-x:auto;scrollbar-width:none}
+.bar button{flex:none;min-height:44px;min-width:44px;padding:0 15px;border:0;border-radius:8px;background:none;color:#e6ddd1;white-space:nowrap}
+.bar button:hover{background:#3b3530}.bar button[aria-pressed=true]{background:var(--ink);color:#211e1b}
+#dims{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#dims b{position:absolute;left:0;top:0;padding:1px 5px;border-radius:4px;background:var(--ink);color:#211e1b;font:500 10.5px/1.5 "Red Hat Text",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#doing{position:absolute;left:50%;transform:translateX(-50%);bottom:88px;margin:0;padding:4px 14px;text-shadow:0 0 6px rgba(33,30,27,.9),0 1px 2px rgba(33,30,27,.8);font-size:15px;white-space:nowrap;pointer-events:none}
+#load{z-index:3;position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);transition:opacity .7s;padding:24px;text-align:center}
+#load.off{opacity:0;pointer-events:none}
+#load i{display:block;width:220px;height:2px;background:var(--line)}#load i b{display:block;height:100%;width:4%;background:var(--oak);transition:width .5s}
+
+/* still images: the viewer from the Kosy House website. The picture, with its viewpoint on the room plan beside it */
+#stills{--night:#17100e;--paper:#f3ebe5;--quiet:#c9b9ae;--ink:#1d1412;--out:cubic-bezier(.16,1,.3,1);--side:clamp(16px,2.2vw,32px);position:relative;height:100svh;min-height:600px;max-height:1200px;background:var(--night);color:var(--paper);font:15px/1.5 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;padding:var(--side);display:grid;gap:16px 20px;grid-template:auto minmax(0,1fr) 74px/minmax(0,1fr) clamp(220px,23vw,380px);grid-template-areas:"head head" "pic where" "thumbs turn"}
+#stills svg{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;width:20px;height:20px;flex:none}
+#stills button{background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+#stills :focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+#stills header{grid-area:head;min-height:66px;margin-top:calc(26px - var(--side));padding-left:calc(var(--pad) - var(--side));padding-right:94px}
+#stills header p{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+/* same type, size and place as the page title above the model */
+#stills h2{font-size:clamp(32px,4.2vw,52px);color:#f3ede4}
+#stills header span{color:var(--quiet)}
+#logo{position:absolute;right:var(--side);top:var(--side);width:74px;height:auto;filter:invert(1)}
+#pic{grid-area:pic;position:relative;touch-action:pan-y pinch-zoom;user-select:none}
+#pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none;pointer-events:none}
+#sides{grid-area:pic;position:relative;z-index:1;container-type:size;pointer-events:none;--edge:calc((100cqw - min(100cqw,100cqh*2400/1357))/2)}
+#sides button{position:absolute;top:50%;left:var(--edge);width:72px;height:min(140px,60cqh);transform:translateY(-50%);display:grid;place-items:center;color:#fff;pointer-events:auto}
+#sides button:last-child{left:auto;right:var(--edge)}
+#sides svg{width:22px;height:44px;overflow:visible;filter:drop-shadow(0 0 2px rgb(0 0 0/.55)) drop-shadow(0 0 10px rgb(0 0 0/.45));transition:transform .4s var(--out)}
+#sides path{stroke-width:1.5;vector-effect:non-scaling-stroke}
+#sides button:hover svg{transform:translateX(-5px)}#sides button:last-child:hover svg{transform:translateX(5px)}
+#sides :focus-visible{outline-offset:-6px}
+#where{grid-area:where;display:grid;place-items:center;overflow:hidden;container-type:size}
+#where svg{width:calc(.8*min(100cqw,100cqh*var(--ratio)));aspect-ratio:var(--ratio);height:auto;stroke:none;overflow:hidden}
+.outside{fill:var(--night);fill-opacity:.6}
+.move{transition:transform .8s var(--out)}
+.arrow path{stroke:#e0747a;stroke-linecap:butt}.arrow .tip{fill:#e0747a;stroke:none}
+#thumbs{grid-area:thumbs;position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;justify-content:safe center}
+#thumbs button{flex:none;height:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;opacity:.5;transition:opacity .3s}
+#thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+#thumbs button:hover{opacity:.85}
+#thumbs [aria-current=true]{opacity:1;box-shadow:inset 0 0 0 2px var(--paper)}#thumbs [aria-current=true] img{padding:4px;border-radius:9px}
+#thumbs :focus-visible{outline-offset:-2px}
+#turn{grid-area:turn;display:flex;align-items:center;justify-content:center;gap:6px}
+#turn button{width:44px;height:44px;display:grid;place-items:center;border-radius:22px;background:rgb(243 235 229/.1);transition:background .25s,color .25s}
+#turn button:hover{background:var(--paper);color:var(--ink)}
+#turn span{min-width:62px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:860px){
+ #stills{height:auto;min-height:0;max-height:none;padding:var(--side) 12px 20px;gap:12px;grid-template:auto auto 56px min(61svh,448px) 44px/minmax(0,1fr);grid-template-areas:"head" "pic" "thumbs" "where" "turn"}
+ #stills header{min-height:44px;padding-right:60px}#stills header{padding-left:calc(var(--pad) - 12px)}#stills header>div{row-gap:2px!important}#stills header span{font-size:14px;flex-basis:100%}#logo{width:48px;top:14px}
+ #where svg{width:min(100cqw,100cqh*var(--ratio))}#pic{aspect-ratio:2400/1357;max-height:52vh;width:100%}#sides button{width:52px}#sides svg{width:16px;height:32px}}
+
+.facts{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:end}
+.facts>div>p{color:var(--soft);margin-top:18px;max-width:58ch;font-size:17px}
+dl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;margin:0}
+dt{color:var(--soft);font-size:15px}dd{margin:0;font:500 clamp(24px,2.6vw,34px)/1.1 "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+
+footer{background:var(--deep);color:var(--soft)}footer .in{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer.band{padding-block:34px}footer a{color:var(--ink)}
+@media(max-width:820px){.facts{grid-template-columns:minmax(0,1fr)}
+ #stage{height:82svh}.dock{flex-wrap:wrap}.bar{max-width:100%}#doing{bottom:144px}#dims:not([hidden])~#doing{display:none}#dims b{font-size:9.1px;padding:0 4px}}
+@media(max-width:520px){dl{gap:12px}.bar button{padding:0 12px}}
+/* wide screens: title and description on the left, room and buttons in the space to their right (--shift is set by the viewer) */
+@media(min-width:1000px){
+ #top{position:relative}
+ #design{position:absolute;z-index:1;left:var(--pad);top:116px;width:clamp(270px,25vw,470px);padding:0;pointer-events:none}
+ #design .facts{display:block}#design h2{font-size:clamp(21px,1.75vw,32px);line-height:1.2}
+ #design .facts>div>p{font-size:clamp(15.5px,.92vw,19px);line-height:1.6;margin-top:14px;color:#d3c9bc}
+ #design dl{margin-top:26px;padding-top:20px;border-top:1px solid rgba(243,237,228,.18)}#design dd{font-size:clamp(23px,2vw,30px)}
+ .head{bottom:0}#hint{position:absolute;left:var(--pad);bottom:30px;margin:0;width:clamp(270px,25vw,400px);max-width:none;font-size:14px;line-height:1.5;color:#c5bbae}
+ #stage{min-height:620px;background:radial-gradient(ellipse at calc(50% + var(--shift,0px)) 52%,#6d6358 0%,#463f39 45%,#2b2724 82%)}
+ /* the text steps aside while the zoomed or moved room reaches behind it */
+ h1,#design,#hint{transition:opacity .35s}#top.close :is(h1,#design,#hint){opacity:0}
+ .dock{left:calc(2*var(--shift,0px))}#doing{left:calc(50% + var(--shift,0px))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="top">
+<section id="stage" aria-label="3D model of the bedroom">
+  <canvas id="view" tabindex="0" aria-label="Interactive 3D bedroom. Drag to rotate, scroll or pinch to zoom, right-drag to pan. Arrow keys rotate, plus and minus zoom."></canvas>
+  <header class="head"><div><h1>Champ Bedroom</h1><p id="hint">Drag to rotate, scroll or pinch to zoom. The near walls drop away so you can always see in.</p></div>
+    <img class="yms" src="assets/stills/logo-yms.png" alt="YMS: Young Mindset Studio" width="753" height="671"></header>
+  <div id="dims" hidden></div>
+  <div class="dock"><div class="bar" id="views" role="group" aria-label="Camera views"></div>
+    <div class="bar" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="mansw" aria-pressed="true">Figure</button><button id="dimsw" aria-pressed="false">Dimensions (m)</button></div></div>
+  <p id="doing" hidden></p>
+  <div id="load" role="status"><span>Opening the room</span><i><b></b></i></div>
+</section>
+
+<section class="band" id="design"><div class="in facts">
+  <div><h2>One room for sleeping, working and sitting by the window</h2>
+  <p>The bed faces a full wall of grasscloth and the television. A floating console steps up to become the desk, and twin glass cabinets frame a daylight lounge. Light comes from the edges: a ceiling cove, slots above the wall panels, and small lamps where you read.</p></div>
+  <dl><div><dt>Total area, whole suite</dt><dd>67.1 sqm</dd></div><div><dt>Ceiling</dt><dd>3.0 m</dd></div></dl>
+</div></section>
+</div>
+
+<section id="stills" aria-label="Still images">
+  <header><div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap" aria-live="polite"><h2>Still Images</h2><span></span></div></header>
+  <img id="logo" src="assets/stills/logo-yms.png" alt="YMS: Young Mindset Studio" width="753" height="671">
+  <div id="pic"></div>
+  <div id="sides"><button type="button" aria-label="Previous image"><svg viewBox="0 0 24 48" aria-hidden="true"><path d="M21 3 3 24l18 21"/></svg></button><button type="button" aria-label="Next image"><svg viewBox="0 0 24 48" aria-hidden="true"><path d="m3 3 18 21L3 45"/></svg></button></div>
+  <div id="where"><svg role="img" aria-label="Room plan showing where the image was taken from"></svg></div>
+  <div id="thumbs"></div>
+  <div id="turn"><button type="button" aria-label="Previous image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><span></span><button type="button" aria-label="Next image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+</section>
+
+<footer class="band"><div class="in"><span>Kosy House, Champ Bedroom. 3D model prepared and lit in Blender.</span><a href="#stage">Back to the model</a></div></footer>
+
+<script>
+/* Still images. from = where the camera stands on plan.png (pixels of the plan in the plan folder, 448 x 956),
+   face = where it looks: 0 up the plan, 90 right, 180 down, 270 left; wide = angle of view */
+{
+const SHOTS=[[1,[25,526],43,85,'Lounge and bed'],[2,[361,447],309,94,'Media wall, desk and lounge'],[3,[245,482],355,86,'Window lounge'],[4,[25,320],88,91,'Bed and headboard wall'],[5,[310,281],269,85,'Media wall and desk'],[6,[215,234],185,100,'Bed and entrance passage']]
+ .map(([n,from,face,wide,note])=>({src:`assets/stills/still-${n}.webp`,thumb:`assets/stills/thumb-${n}.webp`,from,face,wide,note}));
+const ROOM=[[14,107],[113,107],[113,70],[327,70],[327,107],[428,107],[428,929],[14,929]],SIZE=[448,956];
+const $=s=>document.querySelector(s),box=$('#stills'),pic=$('#pic'),map=$('#where svg'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const make=(n,a,into)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);into?.append(e);return e};
+let shot=-1,turnTo=0,view=null;
+const aim=()=>{const v=SHOTS[shot],a=v.wide*Math.PI/360,R=150*view.u,at=`translate(${v.from[0]}px,${v.from[1]}px) rotate(${turnTo}deg)`;
+ view.cone.setAttribute('d',`M0 0L${-R*Math.sin(a)} ${-R*Math.cos(a)}A${R} ${R} 0 0 1 ${R*Math.sin(a)} ${-R*Math.cos(a)}Z`);view.beam.style.transform=view.arrow.style.transform=at;};
+const viewKey=()=>{const xs=ROOM.map(q=>q[0]),ys=ROOM.map(q=>q[1]),pad=20,x=Math.max(Math.min(...xs)-pad,0),y=Math.min(...ys)-46,w=Math.min(Math.max(...xs)+pad,SIZE[0])-x,h=Math.min(Math.max(...ys)+pad+4,SIZE[1])-y,line='M'+ROOM.map(q=>q.join()).join('L')+'Z',r=$('#where'),u=Math.max(w/(r.clientWidth||300),h/(r.clientHeight||400))*(innerWidth<=860?.95:1.05);
+ map.replaceChildren();map.setAttribute('viewBox',[x,y,w,h].join(' '));map.style.setProperty('--ratio',w/h);
+ const defs=make('defs',{},map),g=make('radialGradient',{id:'beam',gradientUnits:'userSpaceOnUse',cx:0,cy:0,r:150*u},defs);make('stop',{offset:0,'stop-color':'#d8656b','stop-opacity':.6},g);make('stop',{offset:1,'stop-color':'#d8656b','stop-opacity':0},g);
+ make('path',{d:line},make('clipPath',{id:'walls'},defs));make('image',{href:'assets/stills/plan.png',x:0,y:0,width:SIZE[0],height:SIZE[1]},map);
+ make('path',{d:`M${x} ${y}h${w}v${h}h${-w}Z${line}`,'fill-rule':'evenodd',class:'outside'},map);
+ view={beam:make('g',{class:'move'},make('g',{'clip-path':'url(#walls)'},map)),u};view.cone=make('path',{fill:'url(#beam)'},view.beam);view.arrow=make('g',{class:'move arrow'},map);
+ make('circle',{r:4.5*u,class:'tip'},view.arrow);make('path',{d:`M0 0V${-40*u}`,'stroke-width':3.4*u},view.arrow);make('path',{d:`M0 ${-50*u}l${8*u} ${15*u}h${-16*u}z`,class:'tip'},view.arrow);};
+const show=(i,first)=>{const n=(i+SHOTS.length)%SHOTS.length;if(n===shot)return;const v=SHOTS[n],im=new Image();shot=n;im.alt='Champ’s Bedroom: '+v.note;im.src=v.src;
+ const put=()=>{if(shot!==n||im.parentNode)return;const old=[...pic.children];pic.append(im);im.animate([{opacity:0},{opacity:1}],{duration:calm||first?1:1000,easing:'cubic-bezier(.45,0,.35,1)'}).finished.then(()=>old.forEach(o=>o.remove()),()=>{})};
+ (im.decode?im.decode():Promise.resolve()).then(put,put);turnTo=first?v.face:turnTo+((v.face-turnTo)%360+540)%360-180;aim();
+ const t=$('#thumbs'),b=t.children[n];[...t.children].forEach((c,k)=>c.setAttribute('aria-current',k===n));t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:calm||first?'auto':'smooth'});
+ box.querySelector('header span').textContent=v.note;$('#turn span').textContent=`${n+1} / ${SHOTS.length}`;if(!first)for(const d of[1,-1])new Image().src=SHOTS[(n+d+SHOTS.length)%SHOTS.length].src};
+$('#thumbs').append(...SHOTS.map((v,i)=>{const b=document.createElement('button'),im=new Image();b.type='button';im.src=v.thumb;im.alt='';b.setAttribute('aria-label',`Image ${i+1}: ${v.note}`);b.append(im);b.onclick=()=>show(i);return b}));
+viewKey();show(0,true);
+for(const id of['#turn','#sides']){const[a,b]=box.querySelectorAll(id+' button');a.onclick=()=>show(shot-1);b.onclick=()=>show(shot+1)}
+let grab=null;pic.onpointerdown=e=>{grab=[e.clientX,e.clientY]};pic.onpointerup=e=>{if(!grab)return;const dx=e.clientX-grab[0],dy=e.clientY-grab[1];grab=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)show(shot+(dx<0?1:-1))};
+// arrow keys turn the images while this section fills the screen
+addEventListener('keydown',e=>{if(document.activeElement?.id==='view'||!/^Arrow(Left|Right)$/.test(e.key))return;const r=box.getBoundingClientRect();if(r.top<innerHeight*.4&&r.bottom>innerHeight*.6)show(shot+(e.key==='ArrowRight'?1:-1))});
+let wide=0;const fit=new ResizeObserver(()=>{const k=$('#where').clientWidth+'x'+$('#where').clientHeight;if(k!==wide){wide=k;viewKey();aim()}});fit.observe($('#where'));
+}
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+const $=s=>document.querySelector(s),bar=$('#load b'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// positions are in the Blender model's metres: x across, y towards the window, z up
+const VIEWS={
+ iso:{n:'Isometric',iso:[-1,-.98,.98],t:[.05,1.45,.45]},
+ // straight down, window at the top; h and w are half the area to fit, in metres
+ top:{n:'Top View',iso:[0,-.002,1],t:[0,.75,0],h:6.7,w:3.9}};
+const DIMS=[
+ [[-2.85,5.5],[2.9,5.5],[0,.95],'N',5.75],[[2.9,-.5],[2.9,5.5],[.45,0],'E',6],[[-1.25,-.5],[2.9,-.5],[0,-.42],'S',4.15],
+ [[-1.25,-3.6],[-1.25,-.5],[.45,0],'S',5.4,1],[[-2.85,-3.6],[-2.85,5.5],[-.45,0],'W',11.4,1],[[-2.85,-3.6],[-1.25,-3.6],[0,-.45],'S',1.6],
+ [[-2.85,5.5],0,[-.45,.45],'NW',3],[[2.9,-.5],0,[.45,-.45],'ES',3]];
+const HINT=$('#hint').textContent,DHINT='Inside sizes, wall to wall. The break mark means the hall is drawn shorter than it is.';
+$('#views').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${k=='iso'}">${v.n}</button>`).join('');
+const js=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(Error('Could not load '+u));document.head.append(s)});
+const pic=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const fail=m=>{$('#load span').textContent=m;$('#load i').style.display='none'};
+
+async function start(){
+ const [THREE,{OrbitControls},{GLTFLoader},{LineSegments2},{LineSegmentsGeometry},{LineMaterial}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/lines/LineSegments2.js'),import('three/addons/lines/LineSegmentsGeometry.js'),import('three/addons/lines/LineMaterial.js')]);
+ bar.style.width='15%';
+ await js('assets/room-textures.js');bar.style.width='40%';
+ await js('assets/room-model.js');await js('assets/room-man.js');bar.style.width='70%';
+ const V=(a)=>new THREE.Vector3(a[0],a[2],-a[1]);
+ const canvas=$('#view'),R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+ R.localClippingEnabled=true;R.toneMapping=THREE.CustomToneMapping;R.toneMappingExposure=.8;
+ // filmic response close to the Blender view transform, with a touch of contrast
+ THREE.ShaderChunk.tonemapping_pars_fragment=THREE.ShaderChunk.tonemapping_pars_fragment.replace('vec3 CustomToneMapping( vec3 color ) { return color; }',
+  'vec3 CustomToneMapping( vec3 color ) { vec3 c=AgXToneMapping(color); c=pow(max(c,0.),vec3(1./2.2)); c=mix(c,c*c*(3.-2.*c),.5); float l=dot(c,vec3(.2126,.7152,.0722)); c=mix(vec3(l),c,1.0); return pow(max(c,0.),vec3(2.2)); }');
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(20,1,.1,120);
+ const tex={};
+ await Promise.all(Object.entries(KH_TEX).map(async([k,u])=>{const t=new THREE.Texture(await pic(u));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;if(!k.endsWith('_n')&&k!='env')t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;tex[k]=t}));
+ tex.lm.wrapS=tex.lm.wrapT=THREE.ClampToEdgeWrapping;tex.lm.channel=1;tex.lm.minFilter=THREE.LinearMipmapLinearFilter;
+ // room reflections: panorama rendered in Blender, square-root encoded
+ {const im=tex.env.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height).data,f=new Float32Array(d.length);
+  for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++){const s=((c.height-1-y)*c.width+i)*4,o=(y*c.width+i)*4;for(let k=0;k<3;k++)f[o+k]=(d[s+k]/255)**2*12;f[o+3]=1}
+  const e=new THREE.DataTexture(f,c.width,c.height,THREE.RGBAFormat,THREE.FloatType);e.mapping=THREE.EquirectangularReflectionMapping;e.minFilter=e.magFilter=THREE.LinearFilter;e.needsUpdate=true;
+  const p=new THREE.PMREMGenerator(R);scene.environment=p.fromEquirectangular(e).texture;p.dispose()}
+ const clip={};for(const g of 'WENSC')clip[g]={plane:new THREE.Plane(new THREE.Vector3(0,-1,0),3.4),h:3.4,to:3.4};
+ // the man stands in one place at a time; his soft contact shadow is worked out live from a few spheres
+ const man={on:true,t:0,play:!calm,uS:{value:Array.from({length:16},()=>new THREE.Vector4(0,-50,0,.01))},uK:{value:0},uP:{value:null}};
+ {const d=Uint8Array.from(atob(KH_PROBE),c=>c.charCodeAt(0)),t=new THREE.Data3DTexture(d,14,22,30);t.format=THREE.RGBAFormat;t.minFilter=t.magFilter=THREE.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;man.uP.value=t}
+ // dimension lines: at the top of a standing wall, at floor level where the wall has dropped away
+ const dim={on:false,key:'',mid:[],obj:null,el:$('#dims')};dim.el.innerHTML=DIMS.map(d=>`<b>${d[4].toFixed(2)}</b>`).join('');
+ const drawDims=()=>{const show=dim.on&&!!VIEWS[cur]?.iso;dim.el.hidden=!show;if(dim.obj)dim.obj.visible=show;if(!show)return;
+  const up=g=>[...g].some(k=>clip[k].h>1.5),flat=cam.position.y-C.target.y>.95*cam.position.distanceTo(C.target),key=DIMS.map(d=>+up(d[3])).join('')+flat;
+  if(key!=dim.key){dim.key=key;const P=[],seg=(a,b)=>P.push(a[0],a[2],-a[1],b[0],b[2],-b[1]);
+   dim.mid=DIMS.map(([a,b,o,g,L,cut])=>{const z=up(g)?3:.02;
+    if(!b){if(flat||!up(g))return null;const x=a[0]+o[0],y=a[1]+o[1],k=.09;seg([x,y,0],[x,y,3]);for(const h of[0,3]){seg([a[0]+o[0]*.35,a[1]+o[1]*.35,h],[x+o[0]*.3,y+o[1]*.3,h]);seg([x-k,y+k,h-k],[x+k,y-k,h+k])}return V([x,y,1.5])}
+    const p=[a[0]+o[0],a[1]+o[1],z],q=[b[0]+o[0],b[1]+o[1],z],l=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/l,(q[1]-p[1])/l],n=[-u[1],u[0]],at=(t,s=0)=>[p[0]+u[0]*t+n[0]*s,p[1]+u[1]*t+n[1]*s,z],k=.11,ext=t=>{const e=t?b:a;seg([e[0]+o[0]*.25,e[1]+o[1]*.25,z],[e[0]+o[0]*1.3,e[1]+o[1]*1.3,z])};
+    ext(0);ext(1);seg(at(-k,-k),at(k,k));seg(at(l-k,-k),at(l+k,k));
+    if(cut){const c=l*.2;seg(at(0),at(c-.12));seg(at(c-.12),at(c-.05,.16));seg(at(c-.05,.16),at(c+.05,-.16));seg(at(c+.05,-.16),at(c+.12));seg(at(c+.12),at(l))}else seg(at(0),at(l));
+    return V(at(l*(cut?.56:.5)))});
+   const g=new LineSegmentsGeometry();g.setPositions(P);if(dim.obj){dim.obj.geometry.dispose();dim.obj.geometry=g}else{dim.obj=new LineSegments2(g,new LineMaterial({color:0xf3ede4,linewidth:.9,toneMapped:false}));dim.obj.frustumCulled=false;scene.add(dim.obj)}dirty=Math.max(dirty,1)}
+  [...dim.el.children].forEach((e,i)=>{const m=dim.mid[i];if(!m){e.hidden=true;return}const t=m.clone().project(cam);e.hidden=t.z>1||Math.abs(t.x)>1.05||Math.abs(t.y)>1.05;e.style.transform=`translate(${(t.x*.5+.5)*W}px,${(-t.y*.5+.5)*H}px) translate(-50%,-50%)`})};
+ // white balance per material: how far the warm room light is neutralised, so fabrics stay as grey in the shade as in the still images
+ const WB={sofa:.8,bench:.8,duvet:.6,sheet:.6,rug:.8,lacquer:.3};
+ const mats={};
+ function material(name,g,kind){
+  const key=name+g+kind;if(mats[key])return mats[key];const s=KH_SPEC[name],glass=name=='glass'||name=='smoke';
+  if(name=='bulb')return mats[key]=new THREE.MeshBasicMaterial({color:new THREE.Color(5,3.6,2.2),clippingPlanes:clip[g]?[clip[g].plane]:null});
+  const m=new THREE.MeshStandardMaterial({color:new THREE.Color(...s.color),roughness:s.rough,metalness:s.metal,side:g=='C'&&name=='ceiling'?THREE.FrontSide:THREE.DoubleSide,transparent:s.alpha<1,opacity:name=='sheer'?.96:s.alpha,depthWrite:s.alpha==1});
+  const set=(t)=>{const c=tex[t].clone();c.repeat.setScalar(1/s.tile);if(name=='floor')c.rotation=Math.PI/4;c.needsUpdate=true;return c};
+  if(s.ctex)m.map=set(s.ctex);if(s.ntex){m.normalMap=set(s.ntex);m.normalScale.setScalar(s.ns)}
+  if(kind=='lm')m.lightMap=tex.lm;if(clip[g])m.clippingPlanes=[clip[g].plane];
+  if(glass)m.envMapIntensity=1.6;
+  m.defines={...m.defines,['K_'+kind.toUpperCase()]:1};m.customProgramCacheKey=()=>kind+name;
+  m.onBeforeCompile=q=>{
+   q.uniforms.kS=man.uS;q.uniforms.kMan=man.uK;q.uniforms.kPr=man.uP;const self=g=='M'||g=='D';
+   if(kind=='vx')q.vertexShader='attribute vec3 _light;varying vec3 vKL;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvKL=_light;');
+   q.fragmentShader='uniform vec4 kS[16];uniform float kMan;\n'+(kind=='probe'?`uniform highp sampler3D kPr;
+vec3 kSide(vec3 g,float s){vec3 t=texture(kPr,vec3((g.xy+.5)/vec2(14.,22.),(s*5.+.5+clamp(g.z,0.,4.))/30.)).rgb;return t*t*4.;}
+vec3 kProbe(vec3 p,vec3 n){vec3 b=vec3(p.x,-p.z,p.y),m=vec3(n.x,-n.z,n.y),g=(b-vec3(-2.7,-3.4,.15))/vec3(5.5/13.,.4,.45),w=m*m;return kSide(g,m.x>0.?0.:1.)*w.x+kSide(g,m.y>0.?2.:3.)*w.y+kSide(g,m.z>0.?4.:5.)*w.z;}\n`:'')+(kind=='vx'?'varying vec3 vKL;\n':'')+q.fragmentShader.replace('#include <lights_fragment_maps>',`
+    ${kind=='lm'?'vec3 kL=texture2D(lightMap,vLightMapUv).rgb*3.;':kind=='vx'?'vec3 kL=vKL*vKL*4.;':kind=='probe'?'vec3 kL=kProbe(cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz,inverseTransformDirection(normal,viewMatrix))*1.1;':'vec3 kL=vec3(.55);'}
+    ${name=='sheer'?'kL=kL*.7+vec3(.95,.98,1.02);':''}
+    ${WB[name]?`kL=mix(kL,vec3(dot(kL,vec3(.3,.55,.15))),${WB[name]});`:''}
+    vec3 kD=normalize((viewMatrix*vec4(.12,.55,-.82,0.)).xyz);
+    kL*=clamp(1.+dot(normal-nonPerturbedNormal,kD)*1.15,.45,1.5);
+    vec3 kP=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;
+    ${self||glass||name=='sheer'?'':`if(kMan>0.&&distance(kP,kS[0].xyz)<1.9){vec3 kN=inverseTransformDirection(nonPerturbedNormal,viewMatrix);float kF=1.;for(int i=0;i<14;i++){vec3 d=kS[i].xyz-kP;float l=length(d),h=max(l/kS[i].w,1.);kF*=1.-.62*clamp(dot(kN,d/l)*.9+.1,0.,1.)/(h*h);}kL*=mix(1.,kF,kMan);}
+    if(distance(kP,kS[14].xyz)<1.3){vec3 kN=inverseTransformDirection(nonPerturbedNormal,viewMatrix);for(int i=14;i<16;i++){vec3 d=kS[i].xyz-kP;float l=length(d),h=max(l/kS[i].w,1.);kL*=1.-.6*clamp(dot(kN,d/l)*.9+.1,0.,1.)/(h*h);}}`}
+    irradiance+=kL*PI;
+    vec3 kR=reflect(-geometryViewDir,normal);kR=normalize(mix(kR,normal,material.roughness*material.roughness));kR=inverseTransformDirection(kR,viewMatrix);
+    vec3 kA=(vec3(2.9,3.2,.6)-kP)/kR,kB=(vec3(-2.85,0.,-5.9)-kP)/kR,kM=max(kA,kB);float kT=max(min(min(kM.x,kM.y),kM.z),0.);
+    vec3 kQ=kP+kR*kT-vec3(0.,1.35,-2.3);
+    float kO=clamp(dot(kL,vec3(.333))*1.1+.08,0.,1.);
+    radiance+=textureCubeUV(envMap,normalize(kQ),material.roughness).rgb*envMapIntensity*${glass?'1.':'kO'};`)};
+  return mats[key]=m}
+ const MO=KH_MOTION,BONES=[['pelvis',0,.15],['chest',.1,.145],['chest',.28,.16],['head',.17,.105],...['L','R'].flatMap(s=>[['thigh'+s,.2,.085],['shin'+s,0,.07],['shin'+s,.22,.06],['foot'+s,.03,.06],['forearm'+s,0,.05]])],chair=new THREE.Group(),bv=new THREE.Vector3();
+ const doing=t=>{let i=MO.acts.length-1;while(i>0&&MO.acts[i][0]>t)i--;return i};
+ // where he is and how he sits at time t: rig, chair, contact shadow and caption all follow the Blender animation
+ const pose=t=>{man.t=t=((t%MO.total)+MO.total)%MO.total;man.mix.setTime(t);man.root.updateMatrixWorld(true);BONES.forEach(([n,y,r],i)=>{bv.set(0,y,0).applyMatrix4(man.bones[n].matrixWorld);man.uS.value[i].set(bv.x,bv.y,bv.z,r)});
+  const f=t*MO.fps,i=Math.min(Math.floor(f),MO.chair.length-2),u=f-i,a=MO.chair[i],b=MO.chair[i+1],c=k=>a[k]+(b[k]-a[k])*u;chair.position.set(-2.19+c(0),0,-4-c(1));chair.rotation.y=c(2);man.uS.value[14].set(chair.position.x,.38,chair.position.z,.25);man.uS.value[15].set(chair.position.x,.07,chair.position.z,.2);
+  const s=MO.acts[doing(t)][1];if($('#doing').textContent!=s)$('#doing').textContent=s;dirty=Math.max(dirty,1)};
+ const showMan=()=>{man.uK.value=man.on?1:0;man.root.visible=man.on;$('#doing').hidden=!man.on;dirty=3};
+ const bin=Uint8Array.from(atob(KH_MODEL),c=>c.charCodeAt(0));KH_MODEL=null;
+ const glb=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();bar.style.width='88%';
+ const root=(await new GLTFLoader().parseAsync(glb,'')).scene,groups={C:[],M:[],D:[]};
+ root.traverse(o=>{if(!o.isMesh)return;const [n,g_]=o.name.split('__'),g=g_[0],nm=n.replace('rugpile','rug'),a=o.geometry.attributes;
+  o.material=material(nm,g,a.uv1?'lm':a._light?'vx':'none');if(KH_SPEC[nm].alpha<1)o.renderOrder=nm=='sheer'?1:2;(groups[g]??=[]).push(o)});
+ scene.add(root);chair.position.set(-2.19,0,-4);for(const o of groups.D){o.position.set(2.19,0,4);chair.add(o)}scene.add(chair);
+ {const z=Uint8Array.from(atob(KH_MAN),c=>c.charCodeAt(0));KH_MAN=null;const g=await new GLTFLoader().parseAsync(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),'');man.root=g.scene;man.bones={};
+  g.scene.traverse(o=>{if(o.isBone)man.bones[o.name]=o;if(o.isMesh){const n=(o.name.startsWith('man')?o.name:o.parent.name).split('_')[1];o.material=material(n,'M','probe');o.frustumCulled=false}});scene.add(g.scene);man.mix=new THREE.AnimationMixer(g.scene);man.mix.clipAction(g.animations[0]).play()}
+ const C=new OrbitControls(cam,canvas);Object.assign(C,{enableDamping:!calm,dampingFactor:.08,zoomToCursor:true,maxPolarAngle:1.5,rotateSpeed:.65,screenSpacePanning:true});
+ let shift=0,W=1,H=1,cur='iso',fly=null,dirty=2,isoD=30;
+ const place=k=>{const v=VIEWS[k],t=V(v.t);if(v.iso){const f=20,a=(W-2*shift)/H,half=v.h?Math.max(W<821?9:v.h,v.w/a):5.55/Math.min(1,a/.92);isoD=half*(dim.on?(W<821?1.3:1.13):1)/Math.tan(f*Math.PI/360);return{p:V(v.iso).normalize().multiplyScalar(isoD).add(t),t,f}}
+  return{p:V(v.p),t,f:W<H?Math.min(v.f*1.25,80):v.f}};
+ const limits=()=>{const io=!!VIEWS[cur]?.iso;C.minDistance=io?2:.4;C.maxDistance=isoD*1.12};
+ const put=q=>{cam.position.copy(q.p);C.target.copy(q.t);cam.fov=q.f;cam.updateProjectionMatrix()};
+ const go=(k,q)=>{cur=k;q??=place(k);document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==k));C.minDistance=.1;C.maxDistance=200;
+  if(calm){put(q);limits();dirty=9;return}
+  // travel on an arc around the target so the camera never cuts through furniture in a straight line
+  const s0=new THREE.Spherical().setFromVector3(cam.position.clone().sub(C.target)),s1=new THREE.Spherical().setFromVector3(q.p.clone().sub(q.t));let dt=s1.theta-s0.theta;dt=((dt+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  const k0=s0.radius*Math.tan(cam.fov*Math.PI/360),k1=s1.radius*Math.tan(q.f*Math.PI/360);
+  fly={s0,s1,dt,t0:C.target.clone(),t1:q.t,f0:cam.fov,f1:q.f,k0,k1,a:performance.now()};C.enabled=false};
+ const step=now=>{const u=Math.min((now-fly.a)/1500,1),e=u<.5?4*u**3:1-(-2*u+2)**3/2,{s0,s1,dt,k0,k1}=fly,f=fly.f0+(fly.f1-fly.f0)*e;
+  const s=new THREE.Spherical(k0*(k1/k0)**e/Math.tan(f*Math.PI/360),s0.phi+(s1.phi-s0.phi)*e,s0.theta+dt*e);
+  C.target.lerpVectors(fly.t0,fly.t1,e);cam.position.setFromSpherical(s).add(C.target);cam.fov=f;cam.updateProjectionMatrix();cam.lookAt(C.target);if(u==1){fly=null;C.enabled=true;limits()}dirty=3};
+ // supersample: at least 2x, so fine weave, pile and joinery lines stay smooth from far away
+ const ssaa=()=>Math.min(Math.max(devicePixelRatio,2),Math.sqrt(9e6/(W*H))),quick=()=>Math.min(devicePixelRatio,1.25);
+ let sharp=true,moved=0;
+ const quality=s=>{if(s==sharp)return;sharp=s;R.setPixelRatio(s?ssaa():quick());dirty=Math.max(dirty,1)};
+ const size=()=>{const r=$('#stage').getBoundingClientRect(),keep=Math.abs(cam.position.distanceTo(C.target)-isoD)<.6||W==1;W=r.width;H=r.height;R.setPixelRatio(sharp?ssaa():quick());R.setSize(W,H,false);const D=$('#design');shift=getComputedStyle(D).position=='absolute'?Math.round((D.offsetLeft+D.offsetWidth)/2):0;$('#stage').style.setProperty('--shift',shift+'px');cam.aspect=W/H;shift?cam.setViewOffset(W,H,-shift,0,W,H):cam.clearViewOffset();cam.updateProjectionMatrix();if(VIEWS[cur]&&(fly||keep&&VIEWS[cur].iso)){fly=null;C.enabled=true;put(place(cur));limits()}dirty=3};
+ const ro=new ResizeObserver(size);ro.observe($('#stage'));size();
+ // near walls sink out of the way
+ const walls=dt=>{const p=cam.position;clip.W.to=p.x<-2.86?-.2:3.4;clip.E.to=p.x>2.9?-.2:3.4;clip.N.to=p.z<-5.2?-.2:3.4;clip.S.to=p.z>.5&&(p.y>3||p.x>-1.15)?-.2:3.4;for(const o of groups.C)o.visible=p.y<3;
+  for(const k in clip){const c=clip[k],d=c.to-c.h;if(Math.abs(d)>.004){c.h+=calm?d:d*(1-Math.exp(-dt*7));moved=performance.now();dirty=Math.max(dirty,2)}else c.h=c.to;c.plane.constant=c.h}
+  for(const g of 'WENS')for(const o of groups[g]||[])o.visible=clip[g].h>-.15};
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;go(b.dataset.v);});
+ $('#dimsw').onclick=e=>{dim.on=!dim.on;e.target.setAttribute('aria-pressed',dim.on);$('#hint').textContent=dim.on?DHINT:HINT;go(dim.on&&!VIEWS[cur]?.iso?'iso':cur in VIEWS?cur:'iso');dirty=3};
+ $('#mansw').onclick=e=>{man.on=!man.on;e.target.setAttribute('aria-pressed',man.on);showMan()};
+ const zoom=k=>{const d=cam.position.clone().sub(C.target),l=Math.min(Math.max(d.length()*k,C.minDistance),C.maxDistance);cam.position.copy(C.target).add(d.setLength(l));dirty=3};
+ $('#zin').onclick=()=>zoom(.8);$('#zout').onclick=()=>zoom(1.25);
+ canvas.addEventListener('keydown',e=>{const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(C.target)),k=e.key;if(k=='+'||k=='=')zoom(.88);else if(k=='-')zoom(1.14);else if(k.startsWith('Arrow')){if(k=='ArrowLeft')s.theta-=.12;if(k=='ArrowRight')s.theta+=.12;if(k=='ArrowUp')s.phi=Math.max(.05,s.phi-.08);if(k=='ArrowDown')s.phi=Math.min(1.5,s.phi+.08);cam.position.setFromSpherical(s).add(C.target);dirty=3}else return;e.preventDefault()});
+ // once fully zoomed out, scrolling down moves on to the page
+ $('#stage').addEventListener('wheel',e=>{if(e.deltaY>0&&cam.position.distanceTo(C.target)>=C.maxDistance*.985)e.stopPropagation()},{capture:true,passive:true});
+ C.addEventListener('change',()=>{dirty=Math.max(dirty,2);moved=performance.now()});
+ let seen=true;const io=new IntersectionObserver(e=>{seen=e[0].isIntersecting;dirty=2});io.observe($('#stage'));
+  // does the room reach the text column? checked on the corners of the floor outline, at floor and wall height
+ const EDGE=[[-2.97,-3.7],[-2.97,5.6],[-1.53,6.13],[1.57,6.13],[3.02,5.6],[3.02,-.6],[-1.15,-3.7]].flatMap(([x,y])=>[V([x,y,0]),V([x,y,3])]),ep=new THREE.Vector4();let close=false;
+ const aside=()=>{let min=1e9;if(shift)for(const p of EDGE){ep.set(p.x,p.y,p.z,1).applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);min=ep.w<=0?-1e9:Math.min(min,(ep.x/ep.w*.5+.5)*W)}
+  const c=min<2*shift+(close?14:0);if(c!==close){close=c;$('#top').classList.toggle('close',c)}};
+ let last=0,slow=0,heavy=false;const frame=now=>{requestAnimationFrame(frame);const dt=Math.min((now-last)/1000,.1);last=now;if(!seen)return;if(fly){step(now);moved=performance.now()}else C.update();if(man.play&&man.on){pose(man.t+dt);slow=dt>.026?Math.min(slow+1,90):Math.max(slow-.25,0);if(slow>45)heavy=true}quality(performance.now()-moved>220&&!(heavy&&man.play&&man.on));if(!dirty)return;dirty--;walls(dt);{const n=Math.max(.05,cam.position.length()-14);if(Math.abs(n-cam.near)>.01){cam.near=n;cam.far=n+60;cam.updateProjectionMatrix()}}cam.updateMatrixWorld();drawDims();aside();R.render(scene,cam)};
+ pose(calm?MO.marks.sofa+6:.5);showMan();put(place('iso'));limits();
+ if(!calm){const q=place('iso');cam.position.sub(q.t).applyAxisAngle(new THREE.Vector3(0,1,0),.5).multiplyScalar(1.1).add(q.t);go('iso')}
+ requestAnimationFrame(frame);requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='100%';$('#load').classList.add('off')}));
+ window.KH={man,pose,MO,cam,C,go,place,put,R,scene,mats,redraw:()=>dirty=5};
+}
+start().catch(e=>{console.error(e);fail(navigator.onLine===false?'The 3D viewer needs an internet connection to start.':'The 3D model could not start in this browser. The still images are further down the page.')});
+</script>
+</body>
+</html>

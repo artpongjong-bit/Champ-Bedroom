@@ -1,0 +1,10 @@
+# Source design files stay on the studio computer (too large for GitHub, or client material)
+/3d model/
+/blender/
+/plan/
+/render images/
+
+# Local tool settings
+/.claude/
+Thumbs.db
+.DS_Store
