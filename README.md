@@ -5,7 +5,7 @@ Interactive landing page for the Champ Bedroom interior, by YMS: Young Mindset S
 - 3D room to rotate and zoom, with isometric and top views
 - Wall dimensions in metres
 - A figure that uses the room through a daily routine
-- Six still images, each with its camera position on the room plan
+- Six camera buttons that fly into the room and dissolve into the still image of that view, with a small plan showing where the camera stands
 
 ## Open it
 
